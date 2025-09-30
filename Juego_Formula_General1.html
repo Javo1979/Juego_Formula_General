@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desactivador Cuadrático</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Poppins:wght@700&display=swap');
+
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #2a2a2a;
+            --accent-color: #ff4d4d;
+            --highlight-color: #ff9a00;
+            --text-color: #f0f0f0;
+            --success-color: #4caf50;
+            --console-text: #00ff41;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--secondary-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.4);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--accent-color);
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 15px var(--accent-color);
+        }
+        
+        #info-display {
+            display: flex;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--highlight-color);
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--accent-color);
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        #mision-nombre {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            height: 30px;
+        }
+
+        #problema {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            color: var(--console-text);
+            background-color: #000;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid var(--console-text);
+            text-align: left;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            background-color: var(--primary-color);
+            border: 2px solid var(--accent-color);
+            color: var(--console-text);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.2rem;
+            text-align: center;
+            border-radius: 4px;
+            width: 80px;
+            padding: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--highlight-color);
+            box-shadow: 0 0 8px var(--highlight-color);
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            margin: 0.5rem;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background-color: #ff6e6e;
+        }
+
+        #siguiente-btn {
+            display: none;
+            background-color: var(--success-color);
+        }
+        #reiniciar-btn { display: none; }
+        
+        #feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .feedback-correct { color: var(--success-color); }
+        .feedback-incorrect { color: var(--accent-color); }
+        
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--accent-color);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 20px;
+            background: linear-gradient(90deg, #ff4d4d, #ff9a00);
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Desactivador Cuadrático</h1>
+
+        <div id="info-display">
+            <span id="score">Calificación: 0 / 10</span>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <h3 id="mision-nombre"></h3>
+        <div id="problema"></div>
+        
+        <div id="input-area"></div>
+        
+        <div class="controls">
+            <button id="verificar-btn">Verificar</button>
+            <button id="siguiente-btn">Siguiente Misión</button>
+            <button id="reiniciar-btn">Empezar de Nuevo</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        
+        const formatEquation = (a, b, c) => {
+            let equation = "> ECUACIÓN: ";
+
+            // Termino a
+            if (a === 1) equation += "x²";
+            else if (a === -1) equation += "-x²";
+            else equation += `${a}x²`;
+
+            // Termino b
+            if (b !== 0) {
+                if (b > 0) {
+                    equation += " + ";
+                    if (b !== 1) equation += `${b}`;
+                } else {
+                    equation += " - ";
+                    if (b !== -1) equation += `${Math.abs(b)}`;
+                }
+                equation += "x";
+            }
+
+            // Termino c
+            if (c !== 0) {
+                if (c > 0) equation += ` + ${c}`;
+                else equation += ` - ${Math.abs(c)}`;
+            }
+
+            equation += " = 0";
+            return equation;
+        };
+
+        const misiones = [
+            {
+                nombre: "Misión 1: Ecuación Estándar",
+                generator: () => {
+                    const x1 = randInt(-5, -1);
+                    const x2 = randInt(2, 6);
+                    const a = 1;
+                    const b = -(x1 + x2);
+                    const c = x1 * x2;
+                    return {
+                        problema: formatEquation(a, b, c),
+                        a, b, c, x1: x1.toString(), x2: x2.toString()
+                    };
+                }
+            },
+            {
+                nombre: "Misión 2: Coeficiente Principal",
+                generator: () => {
+                    const x1 = -2;
+                    const x2 = 1.5; // 3/2
+                    const a = 2;
+                    const b = -a * (x1 + x2);
+                    const c = a * x1 * x2;
+                    return {
+                        problema: formatEquation(a, b, c),
+                        a, b, c, x1: x1.toString(), x2: "1.5"
+                    };
+                }
+            },
+            {
+                nombre: "Misión 3: Discriminante Cero",
+                generator: () => {
+                    const x1 = randInt(2, 5);
+                    const a = 1;
+                    const b = -2 * x1;
+                    const c = x1 * x1;
+                    return {
+                        problema: formatEquation(a, b, c),
+                        a, b, c, x1: x1.toString(), x2: x1.toString()
+                    };
+                }
+            },
+            {
+                nombre: "Misión 4: Ecuación Incompleta (b=0)",
+                generator: () => {
+                    const a = randInt(2, 4);
+                    const root = randInt(2, 5);
+                    const b = 0;
+                    const c = -a * (root * root);
+                    return {
+                        problema: formatEquation(a, b, c),
+                        a, b, c, x1: root.toString(), x2: (-root).toString()
+                    };
+                }
+            },
+             {
+                nombre: "Misión 5: Lanzamiento de Proyectil",
+                generator: () => {
+                    const t1 = 1;
+                    const t2 = randInt(3, 5);
+                    const a_base = -5;
+                    const b_base = -a_base * (t1 + t2);
+                    const altura_objetivo = 15;
+                    const a = a_base;
+                    const b = b_base;
+                    const c = -altura_objetivo;
+                    
+                    return {
+                        problema: `> ALTURA: h(t) = ${a_base}t² + ${b_base}t. <br>> OBJETIVO: ¿En qué momentos t la altura es ${altura_objetivo}m?`,
+                         a, b, c, x1: t1.toString(), x2: t2.toString()
+                    };
+                }
+            }
+        ];
+
+        let misionActual = 0;
+        let misionData = {};
+        let puntuacion = 0;
+        let fase = 'coeficientes'; // 'coeficientes' o 'soluciones'
+        
+        const misionNombreDisplay = document.getElementById('mision-nombre');
+        const problemaDiv = document.getElementById('problema');
+        const inputArea = document.getElementById('input-area');
+        const feedbackDiv = document.getElementById('feedback');
+        const verificarBtn = document.getElementById('verificar-btn');
+        const siguienteBtn = document.getElementById('siguiente-btn');
+        const reiniciarBtn = document.getElementById('reiniciar-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score');
+
+        function updateInfoDisplay() {
+            scoreDisplay.textContent = `Calificación: ${puntuacion} / 10`;
+        }
+
+        function updateProgressBar() {
+            const progress = (misionActual / misiones.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function cargarMision(index) {
+            fase = 'coeficientes';
+            const mision = misiones[index];
+            misionData = mision.generator();
+            
+            misionNombreDisplay.textContent = mision.nombre;
+            problemaDiv.innerHTML = misionData.problema;
+            inputArea.innerHTML = `
+                <div class="input-group">
+                    <span>a=</span><input type="text" id="a-val">
+                    <span>b=</span><input type="text" id="b-val">
+                    <span>c=</span><input type="text" id="c-val">
+                </div>`;
+            
+            feedbackDiv.textContent = 'Paso 1: Identifica los coeficientes.';
+            feedbackDiv.className = '';
+            
+            verificarBtn.textContent = "Verificar Coeficientes";
+            verificarBtn.style.display = 'inline-block';
+            siguienteBtn.style.display = 'none';
+            reiniciarBtn.style.display = 'none';
+
+            updateProgressBar();
+            updateInfoDisplay();
+        }
+        
+        function verificarRespuesta() {
+            if (fase === 'coeficientes') {
+                const aUser = document.getElementById('a-val').value.trim();
+                const bUser = document.getElementById('b-val').value.trim();
+                const cUser = document.getElementById('c-val').value.trim();
+                
+                if (aUser == misionData.a && bUser == misionData.b && cUser == misionData.c) {
+                    puntuacion += 1;
+                    feedbackDiv.textContent = '¡Coeficientes correctos! Ahora encuentra las soluciones.';
+                    feedbackDiv.className = 'feedback-correct';
+                    fase = 'soluciones';
+                    inputArea.innerHTML = `
+                        <div class="input-group">
+                            <span>x₁=</span><input type="text" id="x1-val">
+                            <span>x₂=</span><input type="text" id="x2-val">
+                        </div>`;
+                    verificarBtn.textContent = "Desactivar";
+                } else {
+                    feedbackDiv.textContent = 'Coeficientes incorrectos. ¡La bomba sigue activa!';
+                    feedbackDiv.className = 'feedback-incorrect';
+                }
+            } else { // fase 'soluciones'
+                const x1User = document.getElementById('x1-val').value.trim();
+                const x2User = document.getElementById('x2-val').value.trim();
+                
+                const esCorrecto = (x1User === misionData.x1 && x2User === misionData.x2) || 
+                                   (x1User === misionData.x2 && x2User === misionData.x1);
+                
+                if (esCorrecto) {
+                    puntuacion += 1;
+                    feedbackDiv.textContent = '¡Bomba desactivada! Misión cumplida.';
+                    feedbackDiv.className = 'feedback-correct';
+                } else {
+                    feedbackDiv.textContent = '¡Códigos incorrectos! Intenta de nuevo.';
+                    feedbackDiv.className = 'feedback-incorrect';
+                }
+                
+                verificarBtn.style.display = 'none';
+                inputArea.querySelectorAll('input').forEach(el => el.disabled = true);
+                 
+                if (misionActual < misiones.length - 1) {
+                    siguienteBtn.style.display = 'inline-block';
+                } else {
+                    setTimeout(() => {
+                        misionNombreDisplay.textContent = "¡Todas las misiones completadas!";
+                        problemaDiv.innerHTML = `> CALIFICACIÓN FINAL: ${puntuacion} / 10. <br>> ¡Eres un experto en desactivación!`;
+                        inputArea.innerHTML = '';
+                        reiniciarBtn.style.display = 'inline-block';
+                        misionActual++;
+                        updateProgressBar();
+                    }, 1500);
+                }
+            }
+            updateInfoDisplay();
+        }
+        
+        verificarBtn.addEventListener('click', verificarRespuesta);
+
+        inputArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                verificarRespuesta();
+            }
+        });
+
+        siguienteBtn.addEventListener('click', () => {
+            misionActual++;
+            if (misionActual < misiones.length) {
+                cargarMision(misionActual);
+            }
+        });
+
+        reiniciarBtn.addEventListener('click', () => {
+            misionActual = 0;
+            puntuacion = 0;
+            cargarMision(misionActual);
+        });
+
+        window.onload = () => {
+            cargarMision(misionActual);
+        };
+    </script>
+</body>
+</html>
+
